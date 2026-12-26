@@ -143,3 +143,16 @@ How BorraLoco handles it:
 2. `adurl` empty (common in links copied from the app): nothing can be unwrapped offline. The link is treated as a short link and, if "Expand short links" is on, followed to the advertiser's page, which is then cleaned. **Following it registers an ad click for the advertiser** (the same click the ad would have recorded). With expansion off, only `sa`, `gclid`, `ved` are removed and the link stays functional.
 
 Verified with unit tests and simulated redirects; not verified against live Google.
+
+## X (Twitter): random two-letter share parameter
+
+Links shared from X now carry a parameter that is different on every share, for example
+`?Yg=iiU6oTNIjSGvLIl4IaA`, `?SJ=FcDnrdsGEdQuVjEL1hY`, `?Ob=2qLMv4Zf4JFZsD2wWRQ`: a two-letter name and a
+19-character value. Because the name changes every time, a fixed list cannot catch it, so BorraLoco applies two rules on
+`x.com`, `twitter.com`, `fxtwitter.com`, `vxtwitter.com` and `fixupx.com`:
+
+- On post, article and photo links (`/user/status/<id>`, `/i/web/status/<id>`, …) **every** parameter is removed. These links work with none.
+- On every other X page, any parameter whose name is exactly two characters is removed (no X page uses one), along with the older `s`, `t`, `ref_src`… tags. Real parameters such as `q` and `f` on search pages stay.
+
+The meaning of the value is not public; it is presumed to identify who shared the link, so removing it is the point.
+Matching two-character names uses the new `?` wildcard of the parameter patterns (`??`).

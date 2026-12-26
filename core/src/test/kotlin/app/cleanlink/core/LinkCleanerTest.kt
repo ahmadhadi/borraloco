@@ -487,4 +487,37 @@ class LinkCleanerTest {
         assertCleans("https://example.com/p?id=3&gad_source=1&gad_campaignid=9&srsltid=AfmBO", "https://example.com/p?id=3")
         assertTrue(!cleaner.isShortLink("https://www.google.com/search?q=aclk"))
     }
+
+    // ---- X: a fresh random two-letter parameter on every shared link --------------------------------
+
+    @Test fun xPostLinksLoseTheRandomShareParameter() {
+        val post = "https://x.com/0xSWYAM/status/2136821455740666066"
+        assertCleans("$post?Yg=iiU6oTNIjSGvLIl4IaA", post)
+        assertCleans("$post?SJ=FcDnrdsGEdQuVjEL1hY", post)
+        assertCleans("$post?Ob=2qLMv4Zf4JFZsD2wWRQ", post)
+        assertCleans("$post?s=20&t=abc&Zz=1234&ref_src=twsrc%5Etfw", post)
+        assertCleans("https://twitter.com/user/status/123/photo/1?xx=AAAA", "https://twitter.com/user/status/123/photo/1")
+        assertCleans("https://x.com/i/web/status/123?Ab=CDE", "https://x.com/i/web/status/123")
+        assertCleans("https://fixupx.com/user/status/123?Qq=ZZ", "https://fixupx.com/user/status/123")
+    }
+
+    @Test fun xOtherPagesKeepTheirRealParametersButLoseTwoLetterOnes() {
+        assertCleans("https://x.com/search?q=kotlin&src=typed_query&f=live", "https://x.com/search?q=kotlin&f=live")
+        assertCleans("https://x.com/search?q=kotlin&Kj=abcDEF12345", "https://x.com/search?q=kotlin")
+        assertCleans("https://x.com/0xSWYAM?Yg=iiU6oTNIjSGvLIl4IaA&s=21", "https://x.com/0xSWYAM")
+        assertCleans("https://x.com/0xSWYAM?lang=ar", "https://x.com/0xSWYAM?lang=ar")
+    }
+
+    @Test fun twoLetterRuleIsLimitedToX() {
+        assertCleans("https://example.com/page?id=7&hl=en", "https://example.com/page?id=7&hl=en")
+        assertCleans("https://example.com/status/123?Yg=1", "https://example.com/status/123?Yg=1")
+    }
+
+    @Test fun paramPatternQuestionMarkMatchesOneCharacter() {
+        val p = ParamPattern("??")
+        assertTrue(p.matches("Yg"))
+        assertTrue(!p.matches("a"))
+        assertTrue(!p.matches("abc"))
+        assertTrue(ParamPattern("pf_rd_*").matches("pf_rd_p"))
+    }
 }

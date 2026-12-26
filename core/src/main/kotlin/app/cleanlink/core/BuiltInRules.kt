@@ -32,7 +32,19 @@ object BuiltInRules {
         SiteRule(
             "X / Twitter",
             hosts = listOf("x.com", "twitter.com", "fxtwitter.com", "vxtwitter.com", "fixupx.com"),
-            removeParams = listOf("a", "s", "t", "ref_src", "ref_url", "src", "cn", "cxt", "refsrc"),
+            removeParams = listOf(
+                "a", "s", "t", "ref_src", "ref_url", "src", "cn", "cxt", "refsrc",
+                // Since late 2026 shared links get a fresh random two-letter parameter every time
+                // (`?Yg=iiU6oTNIjSGvLIl4IaA`); no X page uses a two-letter parameter.
+                "??",
+            ),
+        ),
+        // A post, article or photo link needs no parameters at all: remove every one.
+        SiteRule(
+            "X / Twitter posts",
+            hosts = listOf("x.com", "twitter.com", "fxtwitter.com", "vxtwitter.com", "fixupx.com"),
+            keepOnly = emptySet(),
+            onlyOnPaths = Regex("^/(?:i/(?:web/)?|[^/]+/)(?:status(?:es)?|article)/\\d+", RegexOption.IGNORE_CASE),
         ),
         SiteRule(
             "Spotify",

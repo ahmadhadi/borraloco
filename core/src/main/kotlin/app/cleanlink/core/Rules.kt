@@ -23,12 +23,22 @@ class HostPattern(val pattern: String) {
 
 /**
  * Matches a query-parameter name, case-insensitively.
- * `*` is a wildcard: `"utm_*"`, `"pf_rd_*"`, `"__cft__*"`.
+ * `*` is a wildcard for any run of characters (`"utm_*"`, `"pf_rd_*"`, `"__cft__*"`), `?` for exactly one
+ * character (`"??"` = any two-character name).
  */
 class ParamPattern(val pattern: String) {
-    private val exact = if ('*' in pattern) null else pattern
-    private val regex = if ('*' in pattern) {
-        Regex(pattern.split('*').joinToString(".*") { Regex.escape(it) }, RegexOption.IGNORE_CASE)
+    private val exact = if ('*' in pattern || '?' in pattern) null else pattern
+    private val regex = if (exact == null) {
+        Regex(
+            pattern.map { c ->
+                when (c) {
+                    '*' -> ".*"
+                    '?' -> "."
+                    else -> Regex.escape(c.toString())
+                }
+            }.joinToString(""),
+            RegexOption.IGNORE_CASE,
+        )
     } else {
         null
     }
