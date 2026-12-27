@@ -505,7 +505,7 @@ class LinkCleanerTest {
         assertCleans("https://x.com/search?q=kotlin&src=typed_query&f=live", "https://x.com/search?q=kotlin&f=live")
         assertCleans("https://x.com/search?q=kotlin&Kj=abcDEF12345", "https://x.com/search?q=kotlin")
         assertCleans("https://x.com/0xSWYAM?Yg=iiU6oTNIjSGvLIl4IaA&s=21", "https://x.com/0xSWYAM")
-        assertCleans("https://x.com/0xSWYAM?lang=ar", "https://x.com/0xSWYAM?lang=ar")
+        assertCleans("https://x.com/i/lists/123?lang=ar", "https://x.com/i/lists/123?lang=ar")
     }
 
     @Test fun twoLetterRuleIsLimitedToX() {
@@ -519,5 +519,32 @@ class LinkCleanerTest {
         assertTrue(!p.matches("a"))
         assertTrue(!p.matches("abc"))
         assertTrue(ParamPattern("pf_rd_*").matches("pf_rd_p"))
+    }
+
+    @Test fun xProfilesLoseEveryParameterButXPagesKeepTheirs() {
+        assertCleans("https://x.com/0xSWYAM?s=21&t=abc&lang=en", "https://x.com/0xSWYAM")
+        assertCleans("https://x.com/0xSWYAM/media?lang=en&Yg=ABC", "https://x.com/0xSWYAM/media")
+        assertCleans("https://x.com/search?q=kotlin&src=typed_query&f=live", "https://x.com/search?q=kotlin&f=live")
+        assertCleans("https://x.com/hashtag/kotlin?src=hashtag_click&f=live", "https://x.com/hashtag/kotlin?f=live")
+        assertCleans("https://x.com/intent/follow?screen_name=abc&Yg=1", "https://x.com/intent/follow?screen_name=abc")
+        assertCleans("https://x.com/i/lists/123?s=20", "https://x.com/i/lists/123")
+    }
+
+    @Test fun instagramContentLinksKeepOnlyTheSlideNumber() {
+        val ig = "https://www.instagram.com"
+        assertCleans("$ig/p/DAbCdEf/?igsh=MXx&utm_source=ig_web_copy_link&hl=en", "$ig/p/DAbCdEf/")
+        assertCleans("$ig/p/DAbCdEf/?img_index=3&igsh=MXx", "$ig/p/DAbCdEf/?img_index=3")
+        assertCleans("$ig/reel/CxYz123/?igsh=abc&hl=ar", "$ig/reel/CxYz123/")
+        assertCleans("$ig/someuser/reel/CxYz123/?igsh=abc", "$ig/someuser/reel/CxYz123/")
+        assertCleans("$ig/stories/someuser/3412?igsh=abc&utm_source=qr", "$ig/stories/someuser/3412")
+        assertCleans("$ig/share/reel/BAbc123/?igsh=abc", "$ig/share/reel/BAbc123/")
+        assertCleans("$ig/some.user_1/?igsh=abc&hl=en", "$ig/some.user_1/")
+        assertCleans("$ig/some.user_1/reels/?igsh=abc", "$ig/some.user_1/reels/")
+    }
+
+    @Test fun instagramOtherPagesStillKeepTheirLanguageAndParameters() {
+        val ig = "https://www.instagram.com"
+        assertCleans("$ig/explore/search/?q=cats&igsh=abc&hl=en", "$ig/explore/search/?hl=en")
+        assertCleans("$ig/accounts/login/?next=%2Fp%2Fabc%2F&hl=en", "$ig/accounts/login/?hl=en")
     }
 }

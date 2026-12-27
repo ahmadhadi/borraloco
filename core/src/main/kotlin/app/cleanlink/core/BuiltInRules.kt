@@ -46,6 +46,19 @@ object BuiltInRules {
             keepOnly = emptySet(),
             onlyOnPaths = Regex("^/(?:i/(?:web/)?|[^/]+/)(?:status(?:es)?|article)/\\d+", RegexOption.IGNORE_CASE),
         ),
+        // A profile link (`x.com/name`, `x.com/name/media`…) needs no parameters either. The first path segment must not
+        // be one of X's own pages (search, hashtag, intent…), whose parameters are real.
+        SiteRule(
+            "X / Twitter profiles",
+            hosts = listOf("x.com", "twitter.com", "fxtwitter.com", "vxtwitter.com", "fixupx.com"),
+            keepOnly = emptySet(),
+            onlyOnPaths = Regex(
+                "^/(?!(?:search|home|explore|notifications|messages|settings|compose|login|logout|signup|i|intent|share|hashtag|" +
+                    "tos|privacy|about|jobs|download|oauth|account|lists|topics|communities|spaces|search-advanced)(?:/|$))" +
+                    "[A-Za-z0-9_]{1,15}(?:/(?:with_replies|media|likes|highlights|articles|followers|following|photo|header_photo))?/?$",
+                RegexOption.IGNORE_CASE,
+            ),
+        ),
         SiteRule(
             "Spotify",
             hosts = listOf("open.spotify.com", "play.spotify.com"),
@@ -55,6 +68,19 @@ object BuiltInRules {
             "Instagram",
             hosts = listOf("instagram.com"),
             keepOnly = setOf("img_index", "hl"),
+        ),
+        // Posts, reels, stories, share links and profiles are identified by their path alone; the only parameter that
+        // matters is `img_index` (which carousel slide). Search/explore/account pages keep the rule above.
+        SiteRule(
+            "Instagram posts and profiles",
+            hosts = listOf("instagram.com"),
+            keepOnly = setOf("img_index"),
+            onlyOnPaths = Regex(
+                "^/(?:(?:[^/]+/)?(?:p|reel|reels|tv)/[^/]+|stories/[^/]+|share/.+|" +
+                    "(?!(?:explore|accounts|direct|web|about|developer|legal|api|graphql|oauth|challenge|nametag|emailsignup|login|p|reel|reels|tv|stories|share)(?:/|$))" +
+                    "[A-Za-z0-9._]{1,30}(?:/(?:reels|tagged|reposts))?/?$)",
+                RegexOption.IGNORE_CASE,
+            ),
         ),
         SiteRule(
             "Threads",

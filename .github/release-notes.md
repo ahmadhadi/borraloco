@@ -8,7 +8,9 @@ BorraLoco removes tracking from links you share: X/Twitter, Spotify, Instagram, 
 - Add the **Quick Settings tile**: copy a link, tap the tile, the clean link replaces it on the clipboard
 - Optional: turn on **Clean every link I open** in the app's settings and set BorraLoco as your default browser
 
-**New in 1.11:**
+**New in 1.11.1:** Instagram post, reel, story, share and profile links now lose every parameter except the carousel slide number (`img_index`); X profile links lose all parameters too (post links already did). Search and settings pages keep theirs.
+
+**In 1.11:**
 - **X / Twitter links are clean again.** X now adds a different random two-letter parameter to every shared link (`?Yg=…`). Post, article and photo links lose all parameters; on other X pages any two-letter parameter is removed.
 - **New home screen.** One input card with a Paste button. Clean links, Copy caption and the hidden-marks buttons appear only when your text has something for them. Settings, help and supported sites moved to a page behind the gear icon. Larger tap targets, and each setting row is one big toggle.
 

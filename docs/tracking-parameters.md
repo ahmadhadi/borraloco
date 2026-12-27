@@ -156,3 +156,9 @@ Links shared from X now carry a parameter that is different on every share, for 
 
 The meaning of the value is not public; it is presumed to identify who shared the link, so removing it is the point.
 Matching two-character names uses the new `?` wildcard of the parameter patterns (`??`).
+
+## "Remove everything" paths (X and Instagram)
+
+For links whose identity is entirely in the path, every parameter is removed, not only the known trackers:
+- **X:** post/article/photo links and profile links (`x.com/name`, `/media`, `/likes`…). Search, hashtag, intent and `/i/…` pages keep their real parameters.
+- **Instagram:** `/p/`, `/reel/`, `/reels/`, `/tv/`, `/stories/`, `/share/` and profile links. `img_index` (which carousel slide) is the only parameter kept. Explore, search and account pages keep the older list rule.
